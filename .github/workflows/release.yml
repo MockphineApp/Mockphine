@@ -1,0 +1,87 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release (vX.Y.Z)
+        required: true
+      version:
+        description: Version string (X.Y.Z)
+        required: true
+      product_name:
+        description: Product name used in notes
+        required: true
+        default: Mockphine
+      artifact_urls:
+        description: Newline-separated URLs to release artifacts
+        required: true
+      base_url:
+        description: Base URL for artifact hosting
+        required: false
+      notes:
+        description: Release notes
+        required: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: "1.3.6"
+      - run: bun install
+      - name: Prepare vars
+        run: |
+          base_url="${{ inputs.base_url }}"
+          if [ -z "$base_url" ]; then
+            base_url="https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}"
+          fi
+          notes="${{ inputs.notes }}"
+          if [ -z "$notes" ]; then
+            notes="Mockphine ${{ inputs.version }}"
+          fi
+          echo "BASE_URL=$base_url" >> "$GITHUB_ENV"
+          echo "RELEASE_NOTES=$notes" >> "$GITHUB_ENV"
+      - name: Download artifacts
+        run: |
+          if [ -z "${{ inputs.artifact_urls }}" ]; then
+            echo "artifact_urls is required"
+            exit 1
+          fi
+          mkdir -p artifacts
+          echo "${{ inputs.artifact_urls }}" | tr -d '\r' | awk 'NF' | while read -r url; do
+            file=$(basename "$url")
+            curl -L "$url" -o "artifacts/$file"
+          done
+      - name: Generate latest.json
+        env:
+          TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_PRIVATE_KEY_PASSWORD }}
+        run: |
+          bun scripts/generate-latest-json.mjs \
+            --version "${{ inputs.version }}" \
+            --product-name "${{ inputs.product_name }}" \
+            --tag "${{ inputs.tag }}" \
+            --bundle-dir artifacts \
+            --out latest.json \
+            --base-url "$BASE_URL" \
+            --notes "$RELEASE_NOTES"
+      - name: Publish release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ inputs.tag }}" > /dev/null 2>&1; then
+            gh release upload "${{ inputs.tag }}" latest.json artifacts/* --clobber
+            gh release edit "${{ inputs.tag }}" \
+              --title "Mockphine ${{ inputs.version }}" \
+              --notes "$RELEASE_NOTES"
+          else
+            gh release create "${{ inputs.tag }}" \
+              latest.json artifacts/* \
+              --title "Mockphine ${{ inputs.version }}" \
+              --notes "$RELEASE_NOTES"
+          fi

@@ -46,6 +46,19 @@ Use Mockphine to:
 
 If your OS blocks the app on first launch, allow it in the system prompt and reopen the app.
 
+## Homebrew
+
+This repo now carries a reference cask at `Casks/mockphine.rb` based on the public GitHub release assets.
+
+You can test it locally after cloning the repo:
+
+```bash
+brew install --cask ./Casks/mockphine.rb
+mockphine --version
+```
+
+To appear on `https://formulae.brew.sh/`, the cask still needs to be submitted to `Homebrew/homebrew-cask` and merged there.
+
 ## Quick Start
 
 1. Create a server.
@@ -93,7 +106,7 @@ Call your API through:
 
 ## Repository Scope
 
-This repository hosts release tooling and the public issue tracker for Mockphine.
+This repository hosts release tooling, the public Homebrew cask reference, and the public issue tracker for Mockphine.
 
 The application source code lives in a separate private repository.
 
