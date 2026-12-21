@@ -48,16 +48,14 @@ If your OS blocks the app on first launch, allow it in the system prompt and reo
 
 ## Homebrew
 
-This repo now carries a reference cask at `Casks/mockphine.rb` based on the public GitHub release assets.
-
-You can test it locally after cloning the repo:
+Mockphine installs from its own tap, [MockphineApp/homebrew-tap](https://github.com/MockphineApp/homebrew-tap):
 
 ```bash
-brew install --cask ./Casks/mockphine.rb
+brew tap mockphineapp/tap
+brew trust mockphineapp/tap
+brew install --cask mockphineapp/tap/mockphine
 mockphine --version
 ```
-
-To appear on `https://formulae.brew.sh/`, the cask still needs to be submitted to `Homebrew/homebrew-cask` and merged there.
 
 ## Quick Start
 
@@ -106,7 +104,7 @@ Call your API through:
 
 ## Repository Scope
 
-This repository hosts release tooling, the public Homebrew cask reference, and the public issue tracker for Mockphine.
+This repository hosts release tooling and the public issue tracker for Mockphine.
 
 The application source code lives in a separate private repository.
 
