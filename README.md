@@ -53,7 +53,7 @@ Mockphine installs from its own tap, [MockphineApp/homebrew-tap](https://github.
 ```bash
 brew tap mockphineapp/tap
 brew trust mockphineapp/tap
-brew install --cask mockphineapp/tap/mockphine
+brew install --cask mockphine
 mockphine --version
 ```
 
